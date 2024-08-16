@@ -131,10 +131,32 @@ MyAPIGateway.Utilities.SerializeFromBinary<PacketBase>(packet);
 _Note - we have to specify the object type; this is the primary reason we use a base class for all our packets._
 
 Once we have our packet object, we'll trigger its `OnReceived()` method and our basic NetworkController is done!
-```
+```cs
 MyAPIGateway.Utilities.SerializeFromBinary<PacketBase>(packet)?.OnReceive(senderSteamId);
 ```
 _Note - the null check is important here in case packets are of the wrong type._
 
 ### A Brief Intro to ProtoBuf
 
+Okay, that was a lot of boilerplate code. Let's get into the more interesting stuff - the data you'll be sending.
+Create a new class under a new folder in Network, `Packets/SimpleHudPacket.cs`. It should inheret from `PacketBase` and implement `OnRecieve()`; don't worry about the exact implementation yet.
+```cs
+/// <summary>
+/// Transfers HUD data.
+/// </summary>
+[ProtoContract]
+public class SimpleHudPacket : PacketBase
+{
+    public override void OnReceive(ulong senderSteamId)
+    {
+        
+    }
+}
+```
+_Note - The `[ProtoContract]` tag indicates that the class can be serialized using Protobuf, a common serialization standard._
+
+Next, we need to edit `PacketBase` - add the following line right above the `[ProtoContract]` tag in that class:
+```cs
+[ProtoInclude(1, typeof(SimpleHudPacket))]
+```
+This tells ProtoBuf to look for `SimpleHudPacket` as something a `PacketBase` can be deserialized into. It's easy to miss this, but **WOE BE UNTO YOU** if you forget.
