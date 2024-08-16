@@ -85,7 +85,7 @@ public abstract class PacketBase
 ```
 This class will act as a standard packet and makes our lives a lot easier. The ProtoContract tag will be explained later.
 
-### Public Methods
+## Public Methods
 
 Switch back to the NetworkController class; we're going to start filling in the methods we created earlier.
 Keen has a handful of nice networking utilities, but the one we're focusing on today can be found in `MyAPIGateway.Multiplayer.SendMessageToServer` - `SendMessageToServer`, `SendMessageTo`, and `SendMessageToOthers`. All of these take a `ushort` Network ID and a `byte[]` Data (with SendMessageTo also accepting a `ulong` RecipientSteamId).
@@ -115,7 +115,7 @@ public void SendToId(ulong recipientSteamId, PacketBase packet)
 }
 ```
 
-### Private Methods
+## Private Methods
 
 Now that we have the public methods out of the way, let's work on the real meat of this class. So far we have a way to send our packets, but nothing happens when they're received!
 In the constructor, we used the sister method of the ones above:
@@ -136,7 +136,7 @@ MyAPIGateway.Utilities.SerializeFromBinary<PacketBase>(packet)?.OnReceive(sender
 ```
 _Note - the null check is important here in case packets are of the wrong type._
 
-### A Brief Intro to ProtoBuf
+## A Brief Intro to ProtoBuf
 
 Okay, that was a lot of boilerplate code. Let's get into the more interesting stuff - the data you'll be sending.
 Create a new class under a new folder in Network, `Packets/SimpleHudPacket.cs`. It should inheret from `PacketBase` and implement `OnRecieve()`; don't worry about the exact implementation yet.
