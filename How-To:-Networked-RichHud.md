@@ -25,6 +25,14 @@ public class NetworkController
     }
 
     /// <summary>
+    /// Closes the network controller. This MUST be called, otherwise the mod does not properly reload
+    /// </summary>
+    public void Close()
+    {
+        MyAPIGateway.Multiplayer.UnregisterSecureMessageHandler(NetworkId, OnReceive);
+    }
+
+    /// <summary>
     /// Sends a packet directly to the server.
     /// </summary>
     /// <param name="packet">The packet to be sent</param>
@@ -71,7 +79,7 @@ public abstract class PacketBase
     /// <summary>
     /// Triggered when the packet is received.
     /// </summary>
-    public abstract void OnReceive(long senderSteamId);
+    public abstract void OnReceive(ulong senderSteamId);
 }
 
 ```
@@ -80,7 +88,7 @@ This class will act as a standard packet and makes our lives a lot easier. The P
 ### Public Methods
 
 Switch back to the NetworkController class; we're going to start filling in the methods we created earlier.
-Keen has a handful of nice networking utilities, but the one we're focusing on today can be found in `MyAPIGateway.Multiplayer.SendMessageToServer` - `SendMessageToServer`, `SendMessageTo`, and `SendMessageToOthers`. All of these take a `ushort` Network ID and a `byte[]` Data (with SendMessageTo also accepting a `long` RecipientSteamId).
+Keen has a handful of nice networking utilities, but the one we're focusing on today can be found in `MyAPIGateway.Multiplayer.SendMessageToServer` - `SendMessageToServer`, `SendMessageTo`, and `SendMessageToOthers`. All of these take a `ushort` Network ID and a `byte[]` Data (with SendMessageTo also accepting a `ulong` RecipientSteamId).
 Having a specific NetworkId is useful because it avoids cross-talk between mods; imagine if you had to deal with the packets from everyone else's mods too!
 Byte arrays are used for the Data field because it allows for serialization - turning a generic object into bytes. This is necessary to transmit your objects over the internet; your home router has no clue what a `SimpleHudPacket`is supposed to be.
 
@@ -109,7 +117,24 @@ public void SendToId(ulong recipientSteamId, PacketBase packet)
 
 ### Private Methods
 
-Now that we have the public methods out of the way, let's work on the real meat of this class. 
+Now that we have the public methods out of the way, let's work on the real meat of this class. So far we have a way to send our packets, but nothing happens when they're received!
+In the constructor, we used the sister method of the ones above:
+```cs
+MyAPIGateway.Multiplayer.RegisterSecureMessageHandler(NetworkId, OnReceive);
+```
+This tells Space Engineers to call one of our methods, `OnRecieve()`, whenever a packet is sent to this client with the specified `NetworkId`.
+The `OnRecieve()` method gets called with a decent number of arguments, some of which we won't be using today - we'll leave them there in case you wish to make a fancier network controller. The important ones in this case are `byte[] packet` and `ulong senderSteamId`.
+The `packet` argument is still serialized, but good news! With the following method, we can deserialize it (or turn it back into the original object).
+```cs
+MyAPIGateway.Utilities.SerializeFromBinary<PacketBase>(packet);
+```
+_Note - we have to specify the object type; this is the primary reason we use a base class for all our packets._
+
+Once we have our packet object, we'll trigger its `OnReceived()` method and our basic NetworkController is done!
+```
+MyAPIGateway.Utilities.SerializeFromBinary<PacketBase>(packet)?.OnReceive(senderSteamId);
+```
+_Note - the null check is important here in case packets are of the wrong type._
 
 ### A Brief Intro to ProtoBuf
 
