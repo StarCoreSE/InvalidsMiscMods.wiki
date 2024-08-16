@@ -43,11 +43,11 @@ public class NetworkController
     }
 
     /// <summary>
-    /// Sends a packet to a single client.
+    /// Sends a packet to a single client/server.
     /// </summary>
     /// <param name="recipientSteamId"></param>
     /// <param name="packet"></param>
-    public void SendToClient(ulong recipientSteamId, PacketBase packet)
+    public void SendToId(ulong recipientSteamId, PacketBase packet)
     {
 
     }
@@ -77,10 +77,39 @@ public abstract class PacketBase
 ```
 This class will act as a standard packet and makes our lives a lot easier. The ProtoContract tag will be explained later.
 
-### Methods
+### Public Methods
 
 Switch back to the NetworkController class; we're going to start filling in the methods we created earlier.
-Keen has a handful of nice networking utilities, but the one we're focusing on today can be found in `MyAPIGateway.Multiplayer.SendMessageToServer` - `SendMessageToServer`, `SendMessageTo`, and `SendMessageToOthers`. All of these take a `ushort` Network ID and a `byte[]` data (with SendMessageTo also accepting a `long` RecipientSteamId).
+Keen has a handful of nice networking utilities, but the one we're focusing on today can be found in `MyAPIGateway.Multiplayer.SendMessageToServer` - `SendMessageToServer`, `SendMessageTo`, and `SendMessageToOthers`. All of these take a `ushort` Network ID and a `byte[]` Data (with SendMessageTo also accepting a `long` RecipientSteamId).
+Having a specific NetworkId is useful because it avoids cross-talk between mods; imagine if you had to deal with the packets from everyone else's mods too!
+Byte arrays are used for the Data field because it allows for serialization - turning a generic object into bytes. This is necessary to transmit your objects over the internet; your home router has no clue what a `SimpleHudPacket`is supposed to be.
+
+Go ahead and add each of those three methods to their corresponding methods in NetworkController, and put `NetworkId` as the first field in each. The controller's `NetworkId` is specified in the constructor - we'll worry about that later. Yay for generic classes!
+You may notice that the next fields take a `byte[]`, and there are no `byte[]`s to be seen. We can turn the `PacketBase` objects provided in our methods into bytes with the following method:
+```cs
+MyAPIGateway.Utilities.SerializeToBinary(packet);
+```
+Put that in as the next field. For the `SendToId()` method, add `recipientSteamId` as the last field. You should end up with something like this:
+```cs
+public void SendToServer(PacketBase packet)
+{
+    MyAPIGateway.Multiplayer.SendMessageToServer(NetworkId, MyAPIGateway.Utilities.SerializeToBinary(packet));
+}
+
+public void SendToEveryone(PacketBase packet)
+{
+    MyAPIGateway.Multiplayer.SendMessageToOthers(NetworkId, MyAPIGateway.Utilities.SerializeToBinary(packet));
+}
+
+public void SendToId(ulong recipientSteamId, PacketBase packet)
+{
+    MyAPIGateway.Multiplayer.SendMessageTo(NetworkId, MyAPIGateway.Utilities.SerializeToBinary(packet), recipientSteamId);
+}
+```
+
+### Private Methods
+
+Now that we have the public methods out of the way, let's work on the real meat of this class. 
 
 ### A Brief Intro to ProtoBuf
 
