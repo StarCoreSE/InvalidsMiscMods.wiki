@@ -178,4 +178,26 @@ public override void OnReceive(ulong senderSteamId)
 
 Congratulations, you're almost done! The next step is to...
 
-## Set up your MasterSession class
+## Set up MainSession
+
+It's all fine and dandy having a networking class, but it would be pretty cool if we actually used it. Set up a new `MainSession.cs` in your mod's root script folder as a standard `SessionComponent` with `LoadData` and `UnloadData`. Add another method, `void HandleChatMessages(ulong sender, string messageText, ref bool sendToOthers)` that gets triggered by `MyAPIGateway.Utilities.MessageEnteredSender`. Don't forget to remove it too.
+```cs
+[MySessionComponentDescriptor(MyUpdateOrder.NoUpdate)]
+public class MainSession : MySessionComponentBase
+{
+    public override void LoadData()
+    {
+        MyAPIGateway.Utilities.MessageEnteredSender += HandleChatMessages;
+    }
+
+    protected override void UnloadData()
+    {
+        MyAPIGateway.Utilities.MessageEnteredSender -= HandleChatMessages;
+    }
+
+    public void HandleChatMessages(ulong sender, string messageText, ref bool sendToOthers)
+    {
+
+    }
+}
+```
