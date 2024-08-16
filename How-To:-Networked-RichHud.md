@@ -197,12 +197,26 @@ public class MainSession : MySessionComponentBase
 
     private void HandleChatMessages(ulong sender, string messageText, ref bool sendToOthers)
     {
-
+        if (!messageText.StartsWith("/ping"))
+            return;
+        sendToOthers = false;
+        messageText = messageText.Substring(5);
     }
 }
 ```
 
-We'll add a basic command parser, like so:
+With the basic setup out of the way, let's initialize our network. Add a new public field to the MainSession class, `NetworkController Network`. Don't instantiate it yet - add the constructor to the `LoadData()` method to make sure everything loads in the correct order. Go ahead and give your network a cool ID too; it doesn't really matter what it is, just make sure you don't use someone else's ID.
+```cs
+public NetworkController Network;
+
+public override void LoadData()
+{
+    Network = new NetworkController(42069);
+    MyAPIGateway.Utilities.MessageEnteredSender += HandleChatMessages;
+}
+```
+
+In the `HandleChatMessages()` method, use your brand new `Network` object to send a new SimpleHudPacket to everyone. Go ahead and set its `Text` field to `messageText`, like so:
 ```cs
 private void HandleChatMessages(ulong sender, string messageText, ref bool sendToOthers)
 {
@@ -210,6 +224,14 @@ private void HandleChatMessages(ulong sender, string messageText, ref bool sendT
         return;
     sendToOthers = false;
     messageText = messageText.Substring(5);
+
+    SimpleHudPacket packet = new SimpleHudPacket()
+    {
+        Text = messageText
+    };
+
+    Network.SendToEveryone(packet);
 }
 ```
 
+Save your mod and try it out in multiplayer - if you send `/ping [text]` in chat, the other people in the server will see it!
