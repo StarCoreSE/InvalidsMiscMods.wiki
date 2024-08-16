@@ -195,9 +195,21 @@ public class MainSession : MySessionComponentBase
         MyAPIGateway.Utilities.MessageEnteredSender -= HandleChatMessages;
     }
 
-    public void HandleChatMessages(ulong sender, string messageText, ref bool sendToOthers)
+    private void HandleChatMessages(ulong sender, string messageText, ref bool sendToOthers)
     {
 
     }
 }
 ```
+
+We'll add a basic command parser, like so:
+```cs
+private void HandleChatMessages(ulong sender, string messageText, ref bool sendToOthers)
+{
+    if (!messageText.StartsWith("/ping"))
+        return;
+    sendToOthers = false;
+    messageText = messageText.Substring(5);
+}
+```
+
