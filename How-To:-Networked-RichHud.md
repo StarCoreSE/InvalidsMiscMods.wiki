@@ -159,4 +159,23 @@ Next, we need to edit `PacketBase` - add the following line right above the `[Pr
 ```cs
 [ProtoInclude(1, typeof(SimpleHudPacket))]
 ```
-This tells ProtoBuf to look for `SimpleHudPacket` as something a `PacketBase` can be deserialized into. It's easy to miss this, but **WOE BE UNTO YOU** if you forget.
+This tells ProtoBuf to look for `SimpleHudPacket` as something a `PacketBase` can be deserialized into. It's easy to miss this, but **WOE BE UNTO YOU** if you forget. If you want to add more packet types in the future, make sure to give each one a unique ID.
+
+Alright, back to `SimpleHudPacket`. We've got a really cool setup that holds no data - let's fix that. In this demo we're going to be transmitting a `string`, but you can use any serializable object (including other classes you make!)
+Make a new public `string` object in the class named `Text`, but don't give it a default value. Add a `[ProtoMember]` tag with a unique ID in front of it.
+```cs
+[ProtoMember(1)] public string Text;
+```
+_Note - the [ProtoMember] tag indicates that a field should be serialized. Without it, ProtoBuf ignores the field. **WOE BE UNTO YOU** if you duplicate an ID._
+
+Next, add your favorite debug output method to the `OnReceive()` method. Mine is:
+```cs
+public override void OnReceive(ulong senderSteamId)
+{
+    MyAPIGateway.Utilities.ShowNotification(Text);
+}
+```
+
+Congratulations, you're almost done! The next step is to...
+
+## Set up your MasterSession class
