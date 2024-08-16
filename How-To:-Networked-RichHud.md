@@ -234,4 +234,7 @@ private void HandleChatMessages(ulong sender, string messageText, ref bool sendT
 }
 ```
 
-Save your mod and try it out in multiplayer - if you send `/ping [text]` in chat, the other people in the server will see it!
+Save your mod and try it out in multiplayer - if you send `/ping [text]` in chat, the other people in the server will see the message on their HUD!
+
+
+## RichHud
