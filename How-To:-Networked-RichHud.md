@@ -7,10 +7,10 @@ This guide will walk you through the basics of setting up a network synced RichH
 1. Empty modscript project
 If you are missing these, please check out [Digi's excellent modscripting guide](https://github.com/THDigi/SE-ModScript-Examples/wiki/Quick-Intro-to-Space-Engineers-Modding) and come back here when you feel ready.
 
-## Networking
+# Networking
 _Note: In this guide, we will only be covering "manual" networking. This is not the ideal situation for a MySync, as there is nothing useful to attach it to._
 
-### Setup
+## Setup
 
 Create a Networking folder under your mod's root script folder and add a NetworkController class. In the NetworkController class, add the following scaffold code:
 ```cs
@@ -237,4 +237,4 @@ private void HandleChatMessages(ulong sender, string messageText, ref bool sendT
 Save your mod and try it out in multiplayer - if you send `/ping [text]` in chat, the other people in the server will see the message on their HUD!
 
 
-## RichHud
+# RichHud
