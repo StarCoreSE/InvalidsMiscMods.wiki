@@ -185,14 +185,18 @@ It's all fine and dandy having a networking class, but it would be pretty cool i
 [MySessionComponentDescriptor(MyUpdateOrder.NoUpdate)]
 public class MainSession : MySessionComponentBase
 {
+    public static MainSession I;
+
     public override void LoadData()
     {
+        I = this;
         MyAPIGateway.Utilities.MessageEnteredSender += HandleChatMessages;
     }
 
     protected override void UnloadData()
     {
         MyAPIGateway.Utilities.MessageEnteredSender -= HandleChatMessages;
+        I = null;
     }
 
     private void HandleChatMessages(ulong sender, string messageText, ref bool sendToOthers)
@@ -211,6 +215,7 @@ public NetworkController Network;
 
 public override void LoadData()
 {
+    I = this;
     Network = new NetworkController(42069);
     MyAPIGateway.Utilities.MessageEnteredSender += HandleChatMessages;
 }
@@ -258,9 +263,9 @@ Add an empty `CreateHud()` method to `MainSession`, we'll set up our HUD objects
 
 There's a ton of HUD objects available in RichHud; you can get an [overview of the important ones](https://github.com/ZachHembree/RichHudFramework.Client/wiki#hud-elements) on RichHud.Client's wiki page and get a comprehensive list by looking through the API files. Today we'll use `LabelBox` but the setup is similar for other objects.
 
-Create a new `_labelBox` field in MainSession, like so:
+Create a new `MyLabelBox` field in MainSession, like so:
 ```cs
-private LabelBox _labelBox;
+private LabelBox MyLabelBox ;
 ```
 
 Now instantiate it in `CreateHud()`. Set its `parent` field to `HudMain.HighDpiRoot`; there's a ton of others but that's the most universally applicable.
@@ -269,9 +274,33 @@ Now set its `Text` field to whatever you want and check it out ingame. Don't for
 ```cs
 private void CreateHud()
 {
-    _labelBox = new LabelBox(HudMain.HighDpiRoot)
+    MyLabelBox = new LabelBox(HudMain.HighDpiRoot)
     {
         Text = "I'm a LabelBox!",
     };
 }
 ```
+
+![image](https://github.com/user-attachments/assets/c0211a1f-b931-45dd-b9c3-9c2905b44c42)
+
+## Tie-In with Networking
+
+Now that we have a label and we have a network, let's stick them together. Switch to your SimpleHudPacket and change the `MainSession.I.MyLabelBox.Text` field to the recieved text, like so:
+```cs
+public override void OnReceive(ulong senderSteamId)
+{
+    MyAPIGateway.Utilities.ShowNotification(Text);
+    MainSession.I.MyLabelBox.Text = senderSteamId + ": " + Text;
+}
+```
+
+There we have it! One networked HUD.
+
+# What Next?
+
+This was a pretty basic guide, but your mods don't have to be! Here's some ideas to improve on the stuff in here - feel free to reach out to `@aristeas.` on Discord if you pull any of these off!
+- [easy] Give your LabelBox a fancy background color!
+- [easy] Move the label to the top-left corner of the screen
+- [med] Change the SteamId text output to a player's username
+- [hard] Custom MySync using NetworkController
+- [hard] Message log!
