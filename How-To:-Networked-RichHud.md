@@ -265,7 +265,7 @@ private LabelBox _labelBox;
 
 Now instantiate it in `CreateHud()`. Set its `parent` field to `HudMain.HighDpiRoot`; there's a ton of others but that's the most universally applicable.
 _Note - you can even make your own hud spaces!_
-Now set its `Text` field to whatever you want and check it out ingame.
+Now set its `Text` field to whatever you want and check it out ingame. Don't forget to [add RichHud](https://steamcommunity.com/sharedfiles/filedetails/?id=1965654081) to your world!
 ```cs
 private void CreateHud()
 {
