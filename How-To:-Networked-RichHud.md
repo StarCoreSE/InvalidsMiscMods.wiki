@@ -238,3 +238,7 @@ Save your mod and try it out in multiplayer - if you send `/ping [text]` in chat
 
 
 # RichHud
+
+Now for the fun part, adding RichHud. You can download the latest version from https://github.com/ZachHembree/RichHudFramework.Client/releases; for now, get the full `Source code.zip`. Create a new folder under `API` in your project called `RichHud`; the files can go anywhere but we'll but them here for simplicity. Extract the .zip file into this new folder, and move everything a layer up from the `RichHudFramework.Client-x.x.x.x` folder. Your mod should now look like this:
+
+![image](https://github.com/user-attachments/assets/b5f2b259-f34a-43c5-88a2-e165ba032f53)
