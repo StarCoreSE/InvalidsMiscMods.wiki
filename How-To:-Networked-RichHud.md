@@ -242,3 +242,36 @@ Save your mod and try it out in multiplayer - if you send `/ping [text]` in chat
 Now for the fun part, adding RichHud. You can download the latest version from https://github.com/ZachHembree/RichHudFramework.Client/releases; for now, get the full `Source code.zip`. Create a new folder under `API` in your project called `RichHud`; the files can go anywhere but we'll but them here for simplicity. Extract the .zip file into this new folder, and move everything a layer up from the `RichHudFramework.Client-x.x.x.x` folder. Your mod should now look like this:
 
 ![image](https://github.com/user-attachments/assets/b5f2b259-f34a-43c5-88a2-e165ba032f53)
+
+## Initializing
+
+Initializing RichHud is pretty easy - just add the following line to your `LoadData()` method:
+```cs
+RichHudClient.Init(ModContext.ModName, CreateHUD, null);
+```
+The first argument is your mod name, the second is the OnInit function (called when the API is ready), and the last argument is triggered when the API unloads. The first is required, but the other two can be null.
+_Note - you MUST init the API before using any of its methods!_
+
+Add an empty `CreateHud()` method to `MainSession`, we'll set up our HUD objects there.
+
+## HUD Objects
+
+There's a ton of HUD objects available in RichHud; you can get an [overview of the important ones](https://github.com/ZachHembree/RichHudFramework.Client/wiki#hud-elements) on RichHud.Client's wiki page and get a comprehensive list by looking through the API files. Today we'll use `LabelBox` but the setup is similar for other objects.
+
+Create a new `_labelBox` field in MainSession, like so:
+```cs
+private LabelBox _labelBox;
+```
+
+Now instantiate it in `CreateHud()`. Set its `parent` field to `HudMain.HighDpiRoot`; there's a ton of others but that's the most universally applicable.
+_Note - you can even make your own hud spaces!_
+Now set its `Text` field to whatever you want and check it out ingame.
+```cs
+private void CreateHud()
+{
+    _labelBox = new LabelBox(HudMain.HighDpiRoot)
+    {
+        Text = "I'm a LabelBox!",
+    };
+}
+```
